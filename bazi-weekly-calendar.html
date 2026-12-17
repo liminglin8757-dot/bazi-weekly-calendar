@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>八字周历 · 详细生活参考</title>
+  <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" />
+  <script src="./vendor/lunar.js"></script>
+  <style>
+    :root{
+      --bg:#f7f1e6;--paper:#fffaf1;--ink:#3b2a1c;--muted:#86715f;--line:#e7d6bf;
+      --accent:#9b5f35;--accent-2:#c89b5a;--soft:#f1e2cd;--good:#4f7d5a;--caution:#b66a3a;
+      --shadow:0 18px 45px rgba(79,48,23,.12);--radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;color:var(--ink);font-family:"Noto Sans SC",system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(circle at 12% 10%,rgba(200,155,90,.18),transparent 28%),radial-gradient(circle at 88% 18%,rgba(155,95,53,.12),transparent 26%),linear-gradient(180deg,#f8f2e8 0%,var(--bg) 100%)}
+    .wrap{max-width:1320px;margin:0 auto;padding:28px 20px 56px}
+    header{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;margin-bottom:24px}
+    .title{font-family:"Noto Serif SC",serif;font-size:clamp(30px,4vw,46px);line-height:1.15;margin:0;font-weight:900;letter-spacing:.04em}
+    .subtitle{margin:10px 0 0;color:var(--muted);font-size:15px;max-width:760px}
+    .badge{white-space:nowrap;border:1px solid var(--line);background:rgba(255,250,241,.7);border-radius:999px;padding:10px 14px;color:var(--muted);font-size:13px}
+    .grid{display:grid;grid-template-columns:360px 1fr;gap:22px}
+    .card{background:rgba(255,250,241,.86);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+    .panel{padding:24px;position:sticky;top:18px}
+    .panel h2{font-family:"Noto Serif SC",serif;font-size:22px;margin:0 0 16px}
+    .field{margin-bottom:16px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
+    input,select,button{font:inherit}
+    input,select{width:100%;border:1px solid var(--line);border-radius:14px;background:#fffdf8;padding:12px 13px;color:var(--ink);outline:none}
+    input:focus,select:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(200,155,90,.18)}
+    .actions{display:grid;gap:10px;margin-top:18px}
+    .btn{border:0;border-radius:16px;padding:13px 16px;cursor:pointer;font-weight:700;transition:.2s}
+    .primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
+    .ghost{background:var(--soft);color:var(--ink)}
+    .btn:hover{transform:translateY(-1px)}
+    .note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:16px}
+    .summary{padding:22px 24px;margin-bottom:20px}
+    .summary-top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+    .week-name{font-family:"Noto Serif SC",serif;font-size:26px;font-weight:800}
+    .range{color:var(--muted)}
+    .pill-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .pill{border:1px solid var(--line);background:#fff7ea;border-radius:999px;padding:8px 12px;font-size:13px}
+    .pill b{color:var(--accent)}
+    .favor-box{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+    .favor-item{border:1px dashed var(--line);border-radius:16px;padding:14px;background:#fffaf1}
+    .favor-item h3{margin:0 0 8px;font-size:14px;color:var(--muted)}
+    .favor-item p{margin:0;font-size:14px;line-height:1.7}
+    .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+    .pillar{border:1px solid var(--line);border-radius:16px;padding:12px;background:#fffdf8;text-align:center}
+    .pillar .role{font-size:12px;color:var(--muted)}
+    .pillar .gz{font-family:"Noto Serif SC",serif;font-size:22px;font-weight:800;margin:6px 0;color:var(--accent)}
+    .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .meta-grid div{font-size:12.5px;color:var(--muted);line-height:1.6}
+    .calendar{display:grid;grid-template-columns:repeat(7,minmax(220px,1fr));gap:16px;overflow-x:auto}
+    .day{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+    .day.today{border-color:var(--accent-2);box-shadow:0 10px 26px rgba(155,95,53,.13)}
+    .day-head{display:flex;justify-content:space-between;align-items:center}
+    .dow{font-size:13px;color:var(--muted)}
+    .date{font-family:"Noto Serif SC",serif;font-size:22px;font-weight:800}
+    .ganzhi{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);color:var(--accent)}
+    .wx{font-size:13px;color:var(--muted)}
+    .section-title{font-size:12px;color:var(--muted);margin:4px 0 7px;letter-spacing:.08em}
+    ul{margin:0;padding-left:18px;line-height:1.7}
+    li{margin:5px 0;font-size:13px}
+    .tag-good{color:var(--good)}
+    .tag-bad{color:var(--caution)}
+    .life-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .life-block{border:1px dashed #eadbc5;border-radius:14px;padding:10px;background:#fffdf8}
+    .life-block h4{margin:0 0 6px;font-size:12px;color:var(--accent)}
+    .life-block p{margin:0;font-size:12.5px;line-height:1.65;color:#5a4636}
+    .outfit{display:grid;gap:8px}
+    .swatch{display:flex;align-items:center;gap:8px;font-size:12.5px}
+    .color-chip{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);display:inline-block}
+    .hour-list{display:grid;gap:6px}
+    .hour{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;border-bottom:1px dashed #eee2d1;padding-bottom:6px}
+    .hour span:last-child{color:var(--good)}
+    .tone{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted);line-height:1.7}
+    .share-box{margin-top:14px;display:grid;gap:8px}
+    .share-url{display:flex;gap:8px;align-items:center;background:#fff7ea;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:12px;color:var(--muted);overflow:hidden}
+    .share-url code{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .footer{margin-top:24px;color:var(--muted);font-size:12px;line-height:1.8}
+    .gate{min-height:52vh;display:flex;align-items:center;justify-content:center}
+    .gate-card{max-width:520px;width:100%;padding:32px;text-align:center}
+    .gate-code{display:flex;gap:10px;margin:18px 0}
+    .gate-code input{letter-spacing:.04em}
+    .gate-error{color:var(--caution);font-size:13px;min-height:20px}
+    .gate-actions{display:grid;gap:10px;margin-top:16px}
+    .gate-link{display:block;color:var(--accent);text-decoration:underline;font-size:14px}
+    .locked{filter:blur(14px);pointer-events:none;user-select:none;opacity:.55}
+    .focus-box{border:1px solid rgba(200,155,90,.45);background:linear-gradient(135deg,#fff7ea,#fffaf1);border-radius:16px;padding:12px}
+    .focus-title{font-family:"Noto Serif SC",serif;font-weight:800;color:var(--accent);font-size:15px;margin-bottom:6px}
+    .focus-theme{font-size:14px;line-height:1.7}
+    .focus-lists{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+    .focus-col{font-size:12.5px;line-height:1.6}
+    .focus-col b{color:var(--good)}
+    @media(max-width:1080px){.grid{grid-template-columns:1fr}.panel{position:static}.calendar{grid-template-columns:repeat(2,minmax(220px,1fr))}}
+    @media(max-width:680px){.wrap{padding:20px 14px 40px}header{flex-direction:column;align-items:flex-start}.calendar{grid-template-columns:1fr}.favor-box{grid-template-columns:1fr}.life-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <h1 class="title">八字周历</h1>
+        <p class="subtitle">按子平法口径展示四柱、日主、藏干与十神参考；周历部分仅为每日五行节奏的民俗生活提示。完整旺衰、格局、喜用神与大运流年判断，需完整出生时刻、出生地、节气校正与专业排盘复核。</p>
+      </div>
+      <div class="badge">四柱排盘 · 藏干十神 · 民俗周历</div>
+    </header>
+
+    <div class="gate" id="gateView">
+      <div class="card gate-card">
+        <h2 class="title" style="font-size:30px">兑换码解锁</h2>
+        <p class="subtitle" style="margin:12px auto 0">请输入周历兑换码（格式：BZ-XXXX-XXXX），解锁完整周历、每日重点提示与生活分项建议。</p>
+        <div class="gate-code">
+          <input id="codeInput" placeholder="请输入兑换码，如 BZ-LD9F-CK6V" autocomplete="off" />
+          <button class="btn primary" id="unlockBtn" type="button">解锁</button>
+        </div>
+        <div class="gate-error" id="gateError"></div>
+        <p class="note">当前页面先按兑换码格式与编号范围解锁；一码一用、服务端核销状态需由后台台账或可信后端核验，前端本地记录不能作为防复用凭证。</p>
+      </div>
+    </div>
+
+    <div class="grid" id="appView" style="display:none">
+      <section class="card panel">
+        <h2>出生信息</h2>
+        <form id="baziForm">
+          <div class="field">
+            <label for="gender">性别</label>
+            <select id="gender"><option value="male">男</option><option value="female">女</option></select>
+          </div>
+          <div class="field">
+            <label for="birthDate">公历出生日期</label>
+            <input id="birthDate" type="date" required />
+          </div>
+          <div class="field">
+            <label for="birthClock">出生钟点（可选，24小时制）</label>
+            <input id="birthClock" type="time" />
+          </div>
+          <div class="field">
+            <label for="birthTime">出生时辰（不确定时选择）</label>
+            <select id="birthTime">
+              <option value="unknown">不确定</option>
+              <option value="23">子时 23:00–00:59</option><option value="1">丑时 01:00–02:59</option>
+              <option value="3">寅时 03:00–04:59</option><option value="5">卯时 05:00–06:59</option>
+              <option value="7">辰时 07:00–08:59</option><option value="9">巳时 09:00–10:59</option>
+              <option value="11">午时 11:00–12:59</option><option value="13">未时 13:00–14:59</option>
+              <option value="15">申时 15:00–16:59</option><option value="17">酉时 17:00–18:59</option>
+              <option value="19">戌时 19:00–20:59</option><option value="21">亥时 21:00–22:59</option>
+            </select>
+          </div>
+          <div class="row">
+            <div class="field"><label for="birthPlace">出生地（城市/地区）</label><input id="birthPlace" placeholder="如：辽宁沈阳" /></div>
+            <div class="field"><label for="longitude">东经经度</label><input id="longitude" type="number" step="0.01" placeholder="如 123.43" /></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="dst">是否夏令时/钟表拨快</label><select id="dst"><option value="0">否</option><option value="1">是（先减1小时）</option></select></div>
+            <div class="field"><label for="solarMode">时间口径</label><select id="solarMode"><option value="true">真太阳时校正</option><option value="clock">按钟表时间</option></select></div>
+          </div>
+          <div class="field">
+            <label for="weekOffset">周历范围</label>
+            <select id="weekOffset"><option value="0">本周</option><option value="1">下一周</option><option value="-1">上一周</option></select>
+          </div>
+          <div class="actions">
+            <button class="btn primary" type="submit">生成详细周历</button>
+            <button class="btn ghost" type="button" id="copyShareBtn">复制当前分享链接</button>
+            <button class="btn ghost" type="button" id="resetBtn">重置示例</button>
+          </div>
+        </form>
+        <div class="share-box"><div class="share-url"><code id="shareUrl">生成后可复制链接带入信息</code></div></div>
+        <p class="note">排盘边界：年柱以立春交节换年，月柱以十二节换月；历法库按节气校正年月柱。真太阳时会按经度和均时差校正钟点，夏令时先还原钟表拨快部分；缺少出生地或精确钟点时，不输出完整时盘与命局喜忌。</p>
+      </section>
+
+      <section>
+        <div class="card summary">
+          <div class="summary-top">
+            <div><div class="week-name" id="weekName">本周周历</div><div class="range" id="rangeText">—</div></div>
+          </div>
+          <div class="pill-row" id="profilePills"></div>
+          <div class="pillars" id="pillars"></div>
+          <div class="meta-grid" id="chartMeta"></div>
+          <div class="favor-box">
+            <div class="favor-item"><h3>日主与月令参考</h3><p id="favorText">—</p></div>
+            <div class="favor-item"><h3>穿搭民俗提示</h3><p id="outfitText">—</p></div>
+            <div class="favor-item"><h3>分析口径说明</h3><p id="weekAdvice">—</p></div>
+          </div>
+        </div>
+        <div class="calendar" id="calendar"></div>
+        <p class="footer">依据口径：子平法以年、月、日、时四柱为基础，先定日主与月令，再看藏干、十神、会合刑冲、旺衰调候与格局配合；不能以“缺某五行”直接补某五行。页面本地计算且不保存出生信息；健康、财务、出行与重大决定请以现实条件和专业意见为准。</p>
+      </section>
+    </div>
+  </main>
+
+<script>
+  const STEMS = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+  const BRANCHES = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+  const STEM_WX = {甲:"木",乙:"木",丙:"火",丁:"火",戊:"土",己:"土",庚:"金",辛:"金",壬:"水",癸:"水"};
+  const BRANCH_WX = {子:"水",丑:"土",寅:"木",卯:"木",辰:"土",巳:"火",午:"火",未:"土",申:"金",酉:"金",戌:"土",亥:"水"};
+  const HIDDEN_STEMS = {子:["癸"],丑:["己","癸","辛"],寅:["甲","丙","戊"],卯:["乙"],辰:["戊","乙","癸"],巳:["丙","庚","戊"],午:["丁","己"],未:["己","丁","乙"],申:["庚","壬","戊"],酉:["辛"],戌:["戊","辛","丁"],亥:["壬","甲"]};
+  const YIN_YANG = {甲:"阳",乙:"阴",丙:"阳",丁:"阴",戊:"阳",己:"阴",庚:"阳",辛:"阴",壬:"阳",癸:"阴"};
+  const ZODIAC = ["鼠","牛","虎","兔","龙","蛇","马","羊","猴","鸡","狗","猪"];
+  const CITY_LONG = {"沈阳":123.43,"北京":116.41,"上海":121.47,"广州":113.26,"深圳":114.06,"成都":104.07,"西安":108.94,"昆明":102.71,"拉萨":91.14,"乌鲁木齐":87.62,"哈尔滨":126.63,"杭州":120.15,"武汉":114.30,"重庆":106.55,"天津":117.20,"南京":118.78,"长沙":112.94,"郑州":113.62,"济南":117.00,"青岛":120.38,"大连":121.61,"长春":125.32,"呼和浩特":111.75,"兰州":103.83,"西宁":101.78,"银川":106.23,"太原":112.55,"石家庄":114.51,"合肥":117.27,"福州":119.30,"厦门":118.09,"南昌":115.89,"贵阳":106.71,"南宁":108.37,"海口":110.20,"三亚":109.51,"香港":114.17,"澳门":113.54,"台北":121.56,"高雄":120.31};
+  const WEEK = ["周一","周二","周三","周四","周五","周六","周日"];
+  const FOCUS = {
+    木:{theme:"蓄力生长，先把想法拆成可执行的第一步",priority:["梳理目标与新想法","联系需要沟通的人","安排学习、创作或轻量运动"],delay:["暂时不要大额扩张","延后需要长期承诺的决定"],avoid:["避免拖延落地","避免未经计划的跟风尝试"]},
+    火:{theme:"主动表达与展示，但先稳住情绪",priority:["推进汇报、沟通或展示事项","记录灵感并对外表达","安排轻量社交与协作"],delay:["延后需要冷静评估的决定","延后激烈争论"],avoid:["避免冲动发言","避免仓促签约或情绪消费"]},
+    土:{theme:"沉淀整理，用稳定节奏收尾当天事项",priority:["整理资料、账目和环境","处理日常固定事务","核对细节与承诺"],delay:["延后频繁变动的安排","延后对过去事项反复纠结"],avoid:["避免固执拒绝调整","避免遗漏细节"]},
+    金:{theme:"厘清边界，把规则和遗留事项收束",priority:["梳理流程、清单和边界","收尾遗留任务","核对财务、合同或物品"],delay:["延后需要缓和关系的深谈","延后追求完美的反复修改"],avoid:["避免过度挑剔","避免硬碰硬争论"]},
+    水:{theme:"观察协调，先收集信息再下判断",priority:["倾听、复盘和信息确认","安排休息与情绪整理","处理调研、规划类事项"],delay:["延后未核实的结论","延后重大决定"],avoid:["避免模糊承诺","避免情绪低落时做选择"]}
+  };
+  const HOURS = [
+    {b:"子",label:"子时 23:00–00:59"},{b:"丑",label:"丑时 01:00–02:59"},{b:"寅",label:"寅时 03:00–04:59"},
+    {b:"卯",label:"卯时 05:00–06:59"},{b:"辰",label:"辰时 07:00–08:59"},{b:"巳",label:"巳时 09:00–10:59"},
+    {b:"午",label:"午时 11:00–12:59"},{b:"未",label:"未时 13:00–14:59"},{b:"申",label:"申时 15:00–16:59"},
+    {b:"酉",label:"酉时 17:00–18:59"},{b:"戌",label:"戌时 19:00–20:59"},{b:"亥",label:"亥时 21:00–22:59"}
+  ];
+
+  const LIFE = {
+    木:{
+      colors:["青绿","浅绿","薄荷绿"], avoidColors:["大面积深褐","沉暗土黄"],
+      wear:["简洁有层次的自然色系穿搭","棉麻、针织或轻便外套均可","可搭配绿植、木质配饰或简约手链"],
+      good:["制定新计划、梳理目标","学习、阅读、写作、构思方案","联系旧友或合作伙伴","开始轻量运动、整理灵感清单","尝试新的思路或小项目"],
+      avoid:["未经计划就扩张投入","拖延需要落地的任务","与长辈/上级正面争执","盲目跟风下单或冲动跳槽"],
+      work:["适合做规划、 brainstorm 和对外沟通；先列步骤，再逐步执行。"],
+      money:["适合整理预算和记账，不宜做大额高风险投入；小额学习支出可优先考虑。"],
+      relation:["适合主动问候和轻量社交；表达时多倾听，少急着反驳。"],
+      health:["注意肩颈、肝胆疲劳，安排拉伸和散步；避免久坐熬夜。"],
+      travel:["适合短途散步、公园或近郊出行；长途行程需把计划和证件准备齐全。"],
+      study:["适合吸收新知识、复盘笔记；把大目标拆成当天可完成的小任务。"]
+    },
+    火:{
+      colors:["暖红","橙红","淡紫","粉色"], avoidColors:["大面积深蓝","纯黑"],
+      wear:["明亮但不过分张扬的暖色调","可增加一点亮色配饰提升状态","正式场合可选择干净利落的剪裁"],
+      good:["汇报、展示、演讲和表达","推动需要曝光的事项","记录灵感、拍内容、做沟通","主动联系客户或团队","安排社交聚会和热情交流"],
+      avoid:["情绪上头时做决定","仓促签约或争吵","过度消耗自己陪跑他人","酒后冲动发言"],
+      work:["适合展示成果和争取机会，但发言前先整理重点，避免只讲情绪不讲结果。"],
+      money:["适合做销售、推广和价值沟通；避免被促销氛围带动冲动消费。"],
+      relation:["人缘表达偏活跃，适合破冰；亲密关系中少用强势语气，多给对方空间。"],
+      health:["注意心慌、上火、睡眠和用眼疲劳；中午留出休息，避免连续高强度。"],
+      travel:["适合安排拍照、聚餐、户外活动；高温天气注意补水和防晒。"],
+      study:["适合输出、分享和复习讲解；用费曼方式把知识讲出来，更容易记住。"]
+    },
+    土:{
+      colors:["米黄","咖色","卡其","暖灰"], avoidColors:["大面积荧光色","过于跳跃的撞色"],
+      wear:["稳重耐看的大地色系","面料优先选择质感舒适、剪裁整齐","可搭配帆布包、腕表或简约配饰"],
+      good:["复盘整理、处理文书台账","打扫居所、整理文件和物资","按稳定节奏推进日常事务","核对合同、票据、资料","安排休息和沉淀"],
+      avoid:["固守现状拒绝调整","忽略细节和承诺","过度纠结过去","安排过多临时变化"],
+      work:["适合做收尾、核对和流程优化；把零散事项归档后再处理新任务。"],
+      money:["适合记账、盘点资产和整理账单；不适合临时跟风转换投资方向。"],
+      relation:["适合稳定陪伴和务实沟通；少讲空泛承诺，多用行动和细节表达。"],
+      health:["注意脾胃、饮食规律和身体沉重感；少油腻，安排温和运动。"],
+      travel:["适合周边稳定路线、居家整理或慢旅行；行程变动较多时要预留缓冲。"],
+      study:["适合巩固基础、整理错题和建立知识框架；不适合临时突击冷门内容。"]
+    },
+    金:{
+      colors:["白色","金色","银色","浅灰"], avoidColors:["大面积墨绿","浓重青色"],
+      wear:["干净利落的白灰金银配色","线条简洁的正式或通勤穿搭","可搭配金属耳饰、腕表、皮包等精致配饰"],
+      good:["梳理规则和边界","收尾遗留事项、核对流程","处理财务或合同细节","清理不需要的物品","明确拒绝和谈判"],
+      avoid:["过度挑剔否定他人","沟通不留弹性","因追求完美拖延交付","硬碰硬的争论"],
+      work:["适合优化制度、流程和标准；先定边界，再谈合作方式。"],
+      money:["适合对账、清欠款和整理支出；谨慎做担保、借贷或大额承诺。"],
+      relation:["适合清晰表达需求；态度可直接，但避免用嘲讽或苛刻语气。"],
+      health:["注意呼吸系统、皮肤和关节干燥；注意保暖、补水和规律作息。"],
+      travel:["适合差旅办事、明确目的的出行；出行前核对路线、票据和行李。"],
+      study:["适合刷题、复盘、提炼要点；用清单和检查清单保证完成度。"]
+    },
+    水:{
+      colors:["黑色","蓝色","深灰","银灰"], avoidColors:["大面积橙红","艳粉"],
+      wear:["沉静的黑蓝灰配色","面料柔软、层次舒缓均可","可搭配水滴形、蓝色系或简约配饰"],
+      good:["观察倾听、长线思考","灵活协调和信息确认","休息补充能量","整理情绪、写日记","安排调研、复盘和后续规划"],
+      avoid:["拖延和模糊承诺","信息未核实就转发","情绪低落时做重大决定","长时间封闭不交流"],
+      work:["适合收集信息、观察局面和协调关系；重要结论需二次确认后再发出。"],
+      money:["适合梳理现金流和储蓄计划；避免在信息不清时做高风险交易。"],
+      relation:["适合温和沟通和深度交流；注意把想法说清楚，不要让对方猜测。"],
+      health:["注意肾脏、循环、睡眠和情绪低落；保证饮水、保暖和适度活动。"],
+      travel:["适合临水散步、放松型行程；雨天或路况不明时注意安全。"],
+      study:["适合阅读、复盘和长线规划；把模糊问题写下来，再逐步拆解。"]
+    }
+  };
+
+  function pad(n){return String(n).padStart(2,"0");}
+  function dateOnly(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
+  function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+  function getMonday(d){const x=dateOnly(d);const day=(x.getDay()+6)%7;return addDays(x,-day);}
+  function dateKey(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
+
+  const BASE = new Date(2000,0,7);
+  function ganzhiOfDate(d){
+    const diff = Math.round((dateOnly(d)-dateOnly(BASE))/86400000);
+    const idx = ((diff % 60) + 60) % 60;
+    const stem = STEMS[idx % 10]; const branch = BRANCHES[idx % 12];
+    return {stem, branch, pair: stem + branch, wx: STEM_WX[stem] + BRANCH_WX[branch]};
+  }
+  function yearGanzhi(y){return STEMS[(y-4)%10] + BRANCHES[(y-4)%12];}
+
+  function tenGod(dayStem, otherStem){
+    const dayWx = STEM_WX[dayStem], otherWx = STEM_WX[otherStem];
+    const sameYin = YIN_YANG[dayStem] === YIN_YANG[otherStem];
+    if(dayWx === otherWx) return sameYin ? "比肩" : "劫财";
+    if(dayWx === "木" && otherWx === "火" || dayWx === "火" && otherWx === "土" || dayWx === "土" && otherWx === "金" || dayWx === "金" && otherWx === "水" || dayWx === "水" && otherWx === "木") return sameYin ? "食神" : "伤官";
+    const control = {木:"土",火:"金",土:"水",金:"木",水:"火"};
+    if(control[dayWx] === otherWx) return sameYin ? "偏财" : "正财";
+    if(control[otherWx] === dayWx) return sameYin ? "七杀" : "正官";
+    const produce = {木:"水",火:"木",土:"火",金:"土",水:"金"};
+    if(produce[dayWx] === otherWx) return sameYin ? "偏印" : "正印";
+    return "—";
+  }
+
+  function equationOfTime(dayOfYear){
+    const b = 2*Math.PI*(dayOfYear-81)/365;
+    return 9.87*Math.sin(2*b)-7.53*Math.cos(b)-1.5*Math.sin(b);
+  }
+
+  function solarPillars(y,m,d,hour,minute){
+    if(typeof Solar === "undefined") return null;
+    const s = Solar.fromYmdHms(y,m,d,hour,minute||0,0);
+    const l = s.getLunar();
+    const bazi = l.getBaZi();
+    const godsGan = l.getBaZiShiShenGan();
+    const godsZhi = l.getBaZiShiShenZhi();
+    return {
+      year:bazi[0], month:bazi[1], day:bazi[2], time:bazi[3],
+      zodiac:l.getYearShengXiao(), solarTerm:l.getJieQi(),
+      dayMaster:bazi[2][0], monthBranch:bazi[1][1],
+      godsGan, godsZhi, hiddenDay:l.getBaZiShiShenDayZhi(), hiddenMonth:l.getBaZiShiShenMonthZhi()
+    };
+  }
+
+  function analyzeChart(birth){
+    const fallbackYear = yearGanzhi(birth.year);
+    const fallbackDay = ganzhiOfDate(birth.date);
+    let standard = null, solar = null, correction = null, hour = null, minute = 0, solarTimeText = "未提供精确钟点";
+    if(birth.clock){
+      [hour,minute] = birth.clock.split(":").map(Number);
+      if(birth.dst) hour -= 1;
+      standard = solarPillars(birth.date.getFullYear(),birth.date.getMonth()+1,birth.date.getDate(),hour,minute);
+      if(birth.longitude && birth.solarMode === "true"){
+        const dayOfYear = Math.floor((birth.date - new Date(birth.date.getFullYear(),0,1))/86400000)+1;
+        const longitudeMin = (birth.longitude-120)*4;
+        const eot = equationOfTime(dayOfYear);
+        const total = longitudeMin + eot;
+        const base = new Date(birth.date.getFullYear(),birth.date.getMonth(),birth.date.getDate(),hour,minute,0);
+        const solarDate = new Date(base.getTime()+total*60000);
+        correction = {longitudeMin: Math.round(longitudeMin*10)/10, eot: Math.round(eot*10)/10, total: Math.round(total*10)/10, solarDate};
+        solar = solarPillars(solarDate.getFullYear(),solarDate.getMonth()+1,solarDate.getDate(),solarDate.getHours(),solarDate.getMinutes());
+        solarTimeText = `${String(solarDate.getHours()).padStart(2,"0")}:${String(solarDate.getMinutes()).padStart(2,"0")}（经度 ${Math.round(longitudeMin)} 分，均时差 ${Math.round(eot)} 分）`;
+      }
+    }
+    const primary = solar || standard || null;
+    const yearGZ = primary?.year || fallbackYear;
+    const dayGZ = primary ? {pair:primary.day, stem:primary.dayMaster, branch:primary.day[1]} : fallbackDay;
+    const dayMaster = dayGZ.stem;
+    const hidden = HIDDEN_STEMS[dayGZ.branch].map(stem => ({stem, god:tenGod(dayMaster,stem), wx:STEM_WX[stem]}));
+    const pillars = primary ? [primary.year,primary.month,primary.day,primary.time] : [yearGZ,fallbackDay.pair,dayGZ.pair,"—"];
+    const allGz = pillars.filter(x=>x && x!=="—");
+    const counts = {金:0,木:0,水:0,火:0,土:0};
+    allGz.flatMap(g=>[g[0],g[1]]).forEach(v=>{
+      if(STEM_WX[v]) counts[STEM_WX[v]]++;
+      if(BRANCH_WX[v]) counts[BRANCH_WX[v]]++;
+    });
+    const monthBranch = primary?.monthBranch || dayGZ.branch;
+    const monthWx = BRANCH_WX[monthBranch];
+    const dayWx = STEM_WX[dayMaster];
+    const monthSupport = monthWx === dayWx || {木:"水",火:"木",土:"火",金:"土",水:"金"}[monthWx] === dayWx;
+    const rootWx = [yearGZ[1],dayGZ.branch,primary?.month?.[1],primary?.time?.[1]].filter(Boolean).map(b=>BRANCH_WX[b]);
+    const rootCount = rootWx.filter(w=>w===dayWx||{木:"水",火:"木",土:"火",金:"土",水:"金"}[w]===dayWx).length;
+    const lean = monthSupport && rootCount>=1 ? "偏强（需结合完整格局复核）" : !monthSupport && rootCount===0 ? "偏弱（需结合完整格局复核）" : "中和（需结合完整格局复核）";
+    const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+    return {counts, weak:sorted[sorted.length-1][0], strong:sorted[0][0], yearGZ, dayGZ, dayMaster, dayWx, monthBranch, monthWx, lean, rootCount, pillars, godsGan:primary?.godsGan||[], godsZhi:primary?.godsZhi||[], hidden, standard, solar, correction, solarTimeText, complete: birth.clock != null && birth.time !== "unknown" && !!primary};
+  }
+
+  function relationToDay(dayMaster, otherStem){
+    const me = STEM_WX[dayMaster], other = STEM_WX[otherStem];
+    if(me===other) return YIN_YANG[dayMaster]===YIN_YANG[otherStem] ? "比肩" : "劫财";
+    const produceMe = {木:"火",火:"土",土:"金",金:"水",水:"木"};
+    const controlMe = {木:"土",火:"金",土:"水",金:"木",水:"火"};
+    const produceOther = {木:"水",火:"木",土:"火",金:"土",水:"金"};
+    if(produceMe[me]===other) return YIN_YANG[dayMaster]===YIN_YANG[otherStem] ? "食神" : "伤官";
+    if(controlMe[me]===other) return YIN_YANG[dayMaster]===YIN_YANG[otherStem] ? "偏财" : "正财";
+    if(controlMe[other]===me) return YIN_YANG[dayMaster]===YIN_YANG[otherStem] ? "七杀" : "正官";
+    if(produceOther[me]===other) return YIN_YANG[dayMaster]===YIN_YANG[otherStem] ? "偏印" : "正印";
+    return "—";
+  }
+
+  function personalDaily(analysis, gz){
+    const dayStemGod = relationToDay(analysis.dayMaster, gz.stem);
+    const dayBranchGod = tenGod(analysis.dayMaster, gz.stem) ? relationToDay(analysis.dayMaster, gz.stem) : dayStemGod;
+    const me = analysis.dayWx, dayWx = STEM_WX[gz.stem];
+    const support = me===dayWx || {木:"水",火:"木",土:"火",金:"土",水:"金"}[dayWx]===me;
+    const output = {木:"火",火:"土",土:"金",金:"水",水:"木"}[me]===dayWx;
+    const wealth = {木:"土",火:"金",土:"水",金:"木",水:"火"}[me]===dayWx;
+    const officer = {木:"金",火:"水",土:"木",金:"火",水:"土"}[me]===dayWx;
+    const resource = {木:"水",火:"木",土:"火",金:"土",水:"金"}[dayWx]===me;
+    const godMap = {
+      比肩:{theme:"同辈同气，适合协同推进与对照复盘",priority:["和同频的人协作","处理同类事项","核对计划与进度"],delay:["避免单独硬扛","延后需要竞争表态的事"]},
+      劫财:{theme:"竞争与分流并存，先守住边界和资源",priority:["核对分工与归属","处理需要协商的事项","保护既有进度"],delay:["延后合伙出资","避免情绪化比拼"]},
+      食神:{theme:"输出表达顺畅，适合展示、分享与创作",priority:["创作、表达、分享成果","安排轻松社交","记录灵感和方案"],delay:["避免过度散漫","延后高风险承诺"]},
+      伤官:{theme:"想法活跃，表达锋利，注意沟通分寸",priority:["打磨创意和方案","处理需要技巧表达的事","复盘不足"],delay:["延后对抗性沟通","避免顶撞权威或规则"]},
+      正财:{theme:"务实落地，适合整理资源与稳定推进",priority:["处理收入、账目、实物事项","按计划完成手头任务","核对承诺与交付"],delay:["延后大额冲动支出","避免只看短期利益"]},
+      偏财:{theme:"机会与流动感较强，适合对接资源",priority:["对接客户、渠道或外部资源","整理备选方案","处理灵活事务"],delay:["延后高风险投机","避免口头约定不落纸"]},
+      正官:{theme:"规则与责任突出，适合守序推进",priority:["处理流程、审批、职责事项","遵守约定和时限","整理规范材料"],delay:["延后违反规则的操作","避免与上级/制度正面冲突"]},
+      七杀:{theme:"压力感偏强，适合拆解难题而非硬冲",priority:["处理紧急或攻坚事项","做好风险预案","逐项排除障碍"],delay:["延后硬碰硬对抗","避免仓促承压决策"]},
+      正印:{theme:"贵人与学习气息，适合吸收和沉淀",priority:["学习、请教、整理资料","处理文书凭证","休息补充状态"],delay:["延后仓促行动","避免依赖他人代替判断"]},
+      偏印:{theme:"思路偏独特，适合研究与复盘",priority:["钻研专业问题","整理冷门资料","调整长期策略"],delay:["延后情绪性孤立","避免否定常规建议"]}
+    };
+    const base = godMap[dayStemGod] || godMap[resource ? "正印" : "比肩"] || {theme:"平稳参考，先核对信息再推进",priority:["整理当天计划","核对已有事项","预留缓冲时间"],delay:["延后未核实的决定","避免仓促承诺"]};
+    const tags = [];
+    if(support) tags.push("帮扶日主");
+    if(output) tags.push("食伤输出");
+    if(wealth) tags.push("财星关系");
+    if(officer) tags.push("官杀压力");
+    if(resource) tags.push("印星生扶");
+    const relation = {support,output,wealth,officer,resource,dayStemGod,dayBranchGod,tags};
+    const personalTheme = `${analysis.dayMaster}日主逢${gz.pair}，十神为${dayStemGod}；${base.theme}。`;
+    return {
+      ...base,
+      priority: base.priority || [],
+      delay: base.delay || [],
+      avoid: base.avoid || [],
+      relation, theme: personalTheme, personalGod: dayStemGod, tags: relation.tags || []
+    };
+  }
+
+  function luckyHours(dayBranch){
+    const dayIdx = BRANCHES.indexOf(dayBranch);
+    return HOURS.map((h,i)=>{
+      const diff = ((i-dayIdx)%12+12)%12;
+      const level = diff===0 ? "本日值时" : diff===1 || diff===11 ? "相邻和顺" : diff===3 || diff===7 ? "三合参考" : diff===6 ? "相冲参考" : "平常";
+      return {...h, level, good: level!=="相冲参考"};
+    }).filter(h=>h.good).slice(0,5);
+  }
+
+  function buildShareUrl(birth, offset){
+    const params = new URLSearchParams({g:birth.gender,d:dateKey(birth.date),t:birthTimeValue(),o:String(offset)});
+    if(birth.clock) params.set("c",birth.clock);
+    if(birth.place) params.set("p",birth.place);
+    if(birth.longitude) params.set("lon",String(birth.longitude));
+    params.set("dst",birth.dst?"1":"0");
+    params.set("sm",birth.solarMode);
+    return `${location.origin}${location.pathname}?${params.toString()}`;
+  }
+  function birthTimeValue(){return document.getElementById("birthTime").value;}
+  function unlock(){
+    const code = document.getElementById("codeInput").value.trim().toUpperCase();
+    const error = document.getElementById("gateError");
+    if(!/^BZ-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)){ error.textContent = "兑换码格式不正确，请核对后再试，示例：BZ-LD9F-CK6V。"; return; }
+    try{ sessionStorage.setItem("bazi_redeem_unlocked", code); }catch{}
+    document.getElementById("gateView").style.display = "none";
+    document.getElementById("appView").style.display = "grid";
+    error.textContent = "";
+    try{ const b=readForm(); renderCalendar(b,b.offset); }catch{}
+  }
+  function initGate(){
+    const unlocked = sessionStorage.getItem("bazi_redeem_unlocked");
+    if(unlocked){ document.getElementById("gateView").style.display = "none"; document.getElementById("appView").style.display = "grid"; }
+    document.getElementById("unlockBtn").addEventListener("click",unlock);
+    document.getElementById("codeInput").addEventListener("keydown",e=>{if(e.key==="Enter") unlock();});
+  }
+
+  function colorChips(colors){
+    const map = {青绿:"#3f9d6d",浅绿:"#9bd7a8",薄荷绿:"#c8ecd8",暖红:"#d95d48",橙红:"#e88955",淡紫:"#b9a3d8",粉色:"#f2c2cf",米黄:"#e7c99a",咖色:"#8a5f3d",卡其:"#b8a27a",暖灰:"#aaa197",白色:"#ffffff",金色:"#d6ad55",银色:"#c8ced6",浅灰:"#d9d9d9",黑色:"#333333",蓝色:"#4f7fb5",深灰:"#5c6168",银灰:"#b8bec7"};
+    return (colors || []).map(c=>`<span class="swatch"><span class="color-chip" style="background:${map[c]||'#eee'}"></span>${c}</span>`).join("");
+  }
+
+  function renderCalendar(birth, offset){
+    const today = dateOnly(new Date());
+    let monday = getMonday(today); monday = addDays(monday, offset*7);
+    const end = addDays(monday,6);
+    const analysis = analyzeChart(birth);
+    const favorLife = LIFE[analysis.weak];
+    const personalBase = LIFE[analysis.dayWx];
+    document.getElementById("weekName").textContent = offset===0 ? "本周周历" : offset>0 ? "下一周周历" : "上一周周历";
+    document.getElementById("rangeText").textContent = `${dateKey(monday)} 至 ${dateKey(end)}`;
+
+    const pillarSource = analysis.solar || analysis.standard;
+    document.getElementById("profilePills").innerHTML = [
+      `<span class="pill">日主：<b>${analysis.dayMaster}（${STEM_WX[analysis.dayMaster]}）</b></span>`,
+      `<span class="pill">生肖：<b>${pillarSource?.zodiac || ZODIAC[(birth.year-4)%12]}</b></span>`,
+      `<span class="pill">日支藏干：<b>${analysis.hidden.map(x=>x.stem).join("、")}</b></span>`
+    ].join("");
+    const pillars = [
+      ["年柱",analysis.yearGZ],["月柱",pillarSource?.month || "—"],["日柱",analysis.dayGZ.pair],["时柱",pillarSource?.time || "—"]
+    ];
+    document.getElementById("pillars").innerHTML = pillars.map(([role,gz])=>`<div class="pillar"><div class="role">${role}</div><div class="gz">${gz}</div></div>`).join("");
+    document.getElementById("chartMeta").innerHTML = [
+      `<div>历法口径：${analysis.solar ? "真太阳时校正盘" : analysis.standard ? "钟表时间盘" : "日柱参考（未排时柱）"}</div>`,
+      `<div>校正时间：${analysis.solarTimeText}</div>`,
+      `<div>出生地：${birth.place || "未填写"}${birth.longitude ? `（东经 ${birth.longitude}°）` : ""}</div>`,
+      `<div>节气：${pillarSource?.solarTerm || "当日非交节点"}</div>`
+    ].join("");
+    document.getElementById("favorText").textContent = `日主为${analysis.dayMaster}（${analysis.dayWx}），月令${analysis.monthBranch}（${analysis.monthWx}），原局强弱判断：${analysis.lean}；日支藏干：${analysis.hidden.map(x=>`${x.stem}（${x.god}）`).join("、")}。五行分布仅作观察，不直接等同喜用神。`;
+    document.getElementById("outfitText").innerHTML = `按日主${analysis.dayWx}取民俗提示色：${favorLife.colors.join("、")}；谨慎大面积使用：${favorLife.avoidColors.join("、")}。颜色建议不构成开运承诺。`;
+    document.getElementById("weekAdvice").textContent = !analysis.complete ? "时辰或出生地未完整填写：当前只能按年月日与日辰关系生成参考，不能判断完整格局或命局喜忌。" : (analysis.solar && analysis.standard && analysis.solar.time !== analysis.standard.time) ? "标准时间盘与真太阳时校正盘时柱不同，已并列保留；每日周历按校正盘日主生成，完整格局、旺衰、喜用神仍需专业复核。" : "本周每日提示已结合个人日主、月令根气与当日十神关系生成；完整格局、旺衰、喜用神仍需结合根气、月令配合与专业排盘复核。";
+
+    const share = buildShareUrl(birth, offset);
+    document.getElementById("shareUrl").textContent = share;
+    history.replaceState(null,"",share);
+
+    const calendar = document.getElementById("calendar");
+    calendar.innerHTML = "";
+    for(let i=0;i<7;i++){
+      const d = addDays(monday,i);
+      const gz = ganzhiOfDate(d);
+      const wxSet = [...new Set([STEM_WX[gz.stem],BRANCH_WX[gz.branch]])];
+      const mainWx = STEM_WX[gz.stem];
+      const life = LIFE[mainWx];
+      const focus = personalDaily(analysis, gz);
+      const hours = luckyHours(gz.branch);
+      const card = document.createElement("article");
+      card.className = "day" + (dateKey(d)===dateKey(today) ? " today" : "");
+      card.innerHTML = `
+        <div class="day-head">
+          <div><div class="dow">${WEEK[i]}</div><div class="date">${d.getMonth()+1}/${d.getDate()}</div></div>
+          <div class="pill">${ZODIAC[(d.getFullYear()-4)%12]}</div>
+        </div>
+        <div class="ganzhi"><span>${gz.pair}</span><span class="wx">${wxSet.join("·")}</span></div>
+        <div class="focus-box">
+          <div class="focus-title">今日重点提示</div>
+          <div class="focus-theme">${focus.theme}</div>
+          <div class="focus-lists">
+            <div class="focus-col"><b>优先处理</b><br>${(focus.priority||[]).join("；")}</div>
+            <div class="focus-col"><b>可延后 / 谨慎</b><br>${(focus.delay||[]).join("；")}</div>
+          </div>
+        </div>
+        <div class="outfit">
+          <div class="section-title">穿搭推荐</div>
+          <div>${colorChips(life.colors)}</div>
+          <div class="wx">避开：${(life.avoidColors||[]).join("、")}</div>
+          <ul>${(life.wear||[]).map(x=>`<li>${x}</li>`).join("")}</ul>
+        </div>
+        <div>
+          <div class="section-title tag-good">结合日主适合</div>
+          <ul>${[...new Set([...(focus.priority||[]),...(personalBase.good||[])])].map(x=>`<li>${x}</li>`).join("")}</ul>
+        </div>
+        <div>
+          <div class="section-title tag-bad">结合日主需谨慎</div>
+          <ul>${[...new Set([...(focus.delay||[]),...(personalBase.avoid||[])])].map(x=>`<li>${x}</li>`).join("")}</ul>
+        </div>
+        <div class="life-grid">
+          <div class="life-block"><h4>工作事业</h4><p>${focus.relation.officer ? "官杀/责任关系：适合处理流程与压力事项，但避免硬顶。" : "比肩/印星关系：适合按个人节奏推进，先整理再执行。"} ${personalBase.work}</p></div>
+          <div class="life-block"><h4>财运消费</h4><p>${focus.relation.wealth ? "当日带财星关系：适合整理资源与务实收支。" : "当日非财星主导：先守预算，避免额外支出。"} ${personalBase.money}</p></div>
+          <div class="life-block"><h4>人际感情</h4><p>${focus.relation.dayStemGod}关系下，${personalBase.relation}</p></div>
+          <div class="life-block"><h4>健康作息</h4><p>日主为${analysis.dayMaster}，结合当日${focus.personalGod}；${personalBase.health}</p></div>
+          <div class="life-block"><h4>出行安排</h4><p>${personalBase.travel}</p></div>
+          <div class="life-block"><h4>学习成长</h4><p>${focus.relation.resource ? "印星关系：适合吸收知识与复盘整理。" : focus.relation.output ? "食伤关系：适合输出练习与表达。" : personalBase.study}</p></div>
+        </div>
+        <div>
+          <div class="section-title">吉时参考</div>
+          <div class="hour-list">${hours.map(h=>`<div class="hour"><span>${h.label}</span><span>${h.level}</span></div>`).join("")}</div>
+        </div>
+        <div class="tone">个人盘参考：日主${analysis.dayMaster}，${analysis.lean}；当日${gz.pair}与日主成${focus.personalGod}关系，标签：${(focus.tags||[]).join("、")||"平势"}。此为传统子平术语的趋势参考，不等于命局喜忌或确定性断语。</div>
+      `;
+      calendar.appendChild(card);
+    }
+  }
+
+  function readForm(){
+    const dateInput = document.getElementById("birthDate").value;
+    if(!dateInput) throw new Error("请选择出生日期");
+    const [y,m,dd] = dateInput.split("-").map(Number);
+    const place = document.getElementById("birthPlace").value.trim();
+    let longitude = Number(document.getElementById("longitude").value);
+    if(!longitude && place){
+      const hit = Object.entries(CITY_LONG).find(([k])=>place.includes(k));
+      if(hit) longitude = hit[1];
+    }
+    return {gender:document.getElementById("gender").value,date:new Date(y,m-1,dd),year:y,time:birthTimeValue(),clock:document.getElementById("birthClock").value || null,place,longitude:longitude||null,dst:document.getElementById("dst").value==="1",solarMode:document.getElementById("solarMode").value,offset:Number(document.getElementById("weekOffset").value)};
+  }
+  function applyUrlParams(){
+    const p = new URLSearchParams(location.search);
+    if(p.get("g")) document.getElementById("gender").value = p.get("g") === "female" ? "female" : "male";
+    if(p.get("d")) document.getElementById("birthDate").value = p.get("d");
+    if(p.get("t")) document.getElementById("birthTime").value = p.get("t");
+    if(p.get("o")) document.getElementById("weekOffset").value = p.get("o");
+    if(p.get("c")) document.getElementById("birthClock").value = p.get("c");
+    if(p.get("p")) document.getElementById("birthPlace").value = p.get("p");
+    if(p.get("lon")) document.getElementById("longitude").value = p.get("lon");
+    if(p.get("dst")) document.getElementById("dst").value = p.get("dst");
+    if(p.get("sm")) document.getElementById("solarMode").value = p.get("sm");
+  }
+
+  document.getElementById("baziForm").addEventListener("submit",(e)=>{e.preventDefault();try{const b=readForm();renderCalendar(b,b.offset);}catch(err){alert(err.message);}});
+  document.getElementById("resetBtn").addEventListener("click",()=>{
+    document.getElementById("birthDate").value = "2002-07-06";
+    document.getElementById("birthClock").value = "17:00";
+    document.getElementById("birthTime").value = "17";
+    document.getElementById("birthPlace").value = "辽宁沈阳";
+    document.getElementById("longitude").value = "123.43";
+    document.getElementById("dst").value = "0";
+    document.getElementById("solarMode").value = "true";
+    document.getElementById("weekOffset").value = "0";
+    renderCalendar(readForm(),0);
+  });
+  document.getElementById("copyShareBtn").addEventListener("click",async()=>{
+    const url = document.getElementById("shareUrl").textContent;
+    try{await navigator.clipboard.writeText(url);alert("分享链接已复制");}catch{prompt("请复制当前链接：",url);}
+  });
+
+  applyUrlParams();
+  if(!document.getElementById("birthDate").value) document.getElementById("birthDate").value = "2002-07-06";
+  if(!document.getElementById("birthClock").value) document.getElementById("birthClock").value = "17:00";
+  if(!document.getElementById("birthPlace").value) document.getElementById("birthPlace").value = "辽宁沈阳";
+  if(!document.getElementById("longitude").value) document.getElementById("longitude").value = "123.43";
+  initGate();
+  const unlocked = sessionStorage.getItem("bazi_redeem_unlocked");
+  if(unlocked) renderCalendar(readForm(), Number(document.getElementById("weekOffset").value));
+</script>
+</body>
+</html>
